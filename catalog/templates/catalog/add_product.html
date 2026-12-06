@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div>
+        {{ form.product_name.label_tag }}
+        {{ form.product_name.errors }}
+        {{ form.product_name }}
+    </div>
+
+    <div>
+        {{ form.price.label_tag }}
+        {{ form.price.errors }}
+        {{ form.price }}
+    </div>
+
+    <div>
+        {{ form.quantity.label_tag }}
+        {{ form.quantity.errors }}
+        {{ form.quantity }}
+    </div>
+
+    <div>
+        {{ form.discount.label_tag }}
+        {{ form.discount.errors }}
+        {{ form.discount }}
+    </div>
+
+    <button type="submit" class="form-button">Add Product</button>
+</form>
+
+{% endblock %}

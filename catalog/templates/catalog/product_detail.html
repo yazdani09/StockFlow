@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<h1>{{ product.product_name}}</h1>
+
+<p>Price: ₹{{ product.price }}</p>
+<p>Quantity: {{ product.quantity }}</p>
+<P>Description: {{ product.description }}</P>
+
+<p>
+    Availability:
+    {% if product.is_available %}
+        Available
+    {% else %}
+        Not Available
+    {% endif %}  
+</p>
+<a href="{% url 'stock_history' product.id %}">View Stock History</a>
+
+{% endblock %}

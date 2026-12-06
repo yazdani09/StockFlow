@@ -1,0 +1,10 @@
+StockFlow/
+├── accounts/
+├── catalog/
+├── config/
+├── inventory/
+├── suppliers/
+├── static/
+├── templates/
+├── manage.py
+└── requirements.txt

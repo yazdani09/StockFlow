@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Adjust Stock</h2>
+
+<h4>Product: {{ product.product_name }}</h4>
+<p>Current Stock: {{ product.quantity }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Save Adjustment</button>
+</form>
+
+<a href="{% url 'product_detail' product.id %}">Cancel</a>
+
+{% endblock %}

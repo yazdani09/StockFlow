@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<table>
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Total Products</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for supplier in suppliers %}
+            <tr>
+                <td>
+                    <a href="{% url 'supplier_detail' supplier.id %}">
+
+                        {{ supplier.company_name }}
+                    </a>      
+                </td>
+                <td>{{ supplier.company_name }}</td>
+                <td>{{ supplier.contact_person }}</td>
+                <td>{{ supplier.email }}</td>
+                <td>{{ supplier.phone }}</td>
+                <td>{{ supplier.total_products }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No suppliers found.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

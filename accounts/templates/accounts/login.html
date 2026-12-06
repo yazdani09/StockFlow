@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>StockFlow Login</h2>
+
+{% for message in messages %}
+    <P class="success-message">{{ message }}</P>
+{% endfor%}
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div>
+    <label>Username:</label>
+    <input type="text" name="username">
+    </div>
+
+    <div>
+        <label>Password:</label>
+        <input type="password" name="password">
+    </div>
+
+    <button type="submit" class="form-button">Login</button>
+</form>
+<br>
+<a href="{% url 'signup' %}">Don't have an account? Sign up</a>
+
+{% endblock %}

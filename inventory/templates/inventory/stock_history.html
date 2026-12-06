@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Stock Movement History</h2>
+
+<h4>Product: {{ product.product_name }}</h4>
+<p>Current Stock: {{ product.quantity }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Movement Type</th>
+            <th>Quantity</th>
+            <th>Reason</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for movement in movements %}
+        <tr>
+            <td>{{ movement.created_at|date:"d M Y, h:i A" }}</td>
+            <td>{{ movement.get_movement_type_display }}</td>
+            <td>{{ movement.quantity }}</td>
+            <td>{{ movement.reason|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No stock movements found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'product_detail' product.id %}">Back to Product</a>
+
+{% endblock %}

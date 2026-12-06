@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>StockFlow Products</h1>
+{% if messages %}
+    {% for message in messages %}
+        <div class="success-message">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}   
+
+<form method="GET" class="filter-toolbar">
+    <div class="filter-group">
+
+        <label for="search_products">Search products</label>
+        <input type="search" id="search_products" name="search" value="{{ request.GET.search }}"placeholder="Search products...">
+
+    </div>
+    <div class="filter-group">
+
+        <label for="sort">Sort by price:</label>
+
+        <select name="sort" id="sort">
+            <option value="" {% if request.GET.sort == "" %}selected{% endif %}>Default</option>
+            <option value="low" {% if request.GET.sort == "low" %}selected{% endif %}>Price: Low to High</option>
+            <option value="high" {% if request.GET.sort == "high" %}selected{% endif %}>Price: High to Low</option>
+        </select>
+
+    </div>
+
+    <div class="filter-group">
+        <label for="min_price">Minimum Price</label>
+        <input
+            type="number"
+            name="min_price"
+            id="min_price"
+            value="{{ request.GET.min_price }}"
+            placeholder="Min price"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="filter-group">
+        <label for="max_price">Maximum Price</label>
+        <input
+            type="number"
+            name="max_price"
+            id="max_price"
+            value="{{ request.GET.max_price }}"
+            placeholder="Max price"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    {% if price_error %}
+        <p class="error-message">{{ price_error }}</p>
+    {% endif %}
+
+    <select name="category">
+        <option value="">All Categories</option>
+
+        {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if selected_category == category.id|stringformat:"s" %}
+                    selected
+                {% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="filter-button">Apply</button>
+</form>    
+
+
+<!-- total products quantity and inventory value  -->
+
+<div class="dashboard-header">
+    <div>
+        <h1>Inventory Dashboard</h1>
+        <p>Monitor your products, stock levels and inventory value.</p>
+    </div>
+</div>
+
+<div class="dashboard-cards">
+
+    <div class="dashboard-card products-card">
+        <span class="card-icon">📦</span>
+        <h3>Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="dashboard-card quantity-card">
+        <span class="card-icon">📊</span>
+        <h3>Total Quantity</h3>
+        <h2>{{ total_quantity }}</h2>
+    </div>
+
+    <div class="dashboard-card value-card">
+        <span class="card-icon">💰</span>
+        <h3>Inventory Value</h3>
+        <h2>{{ total_inventory }}</h2>
+    </div>
+
+    <div class="dashboard-card low-stock-card">
+        <span class="card-icon">⚠️</span>
+        <h3>Low Stock Products</h3>
+        <h2>{{ low_stock_count }}</h2>
+        <a href="?stock=low" class="stock-link">
+            View Low Stock Products →
+        </a>
+    </div>
+
+</div>
+
+<!-- products cards -->
+
+{% if request.GET.stock == "low" %}
+    <a href="{% url 'product_list' %}" class="filter-button">
+        View All Products
+    </a>
+{% endif %}
+
+{% for product in products %}
+    <div class="product-card">
+        <h3>
+            <a href="{% url 'product_detail' product.id %}">
+
+                {{ product.product_name }}
+
+            </a>
+        </h3>
+        <p>Price: ₹{{ product.price }}</p>
+        <p>Quantity: {{ product.quantity }}</p>
+
+        {% if product.quantity == 0 %}
+            <span class="stock-badge out-of-stock">Out of Stock</span>
+        {% elif product.quantity <= 5 %}
+            <span class="stock-badge low-stock">Low Stock</span>
+        {% else %}
+            <span class="stock-badge in-stock">In Stock</span>
+        {% endif %}
+        <p>Stock Value: ₹{{product.stock_value}}</p>
+
+
+        <a class="btn btn-edit" href="{% url 'edit_product' product.id %}">Edit</a>
+        <a class="btn btn-delete" href="{% url 'delete_product' product.id %}">Delete</a>
+        <a class="btn-adjust" href="{% url 'adjust_stock' product.id %}" >Adjust Stock</a>
+        
+    </div>
+
+{% empty %}
+    <p>No products available.</p>
+{% endfor %}
+
+<!-- previous and next page buttons -->
+
+<div>
+    {% if products.has_previous %}
+        <a href="?{{ query_params.urlencode }}&page={{ products.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span>
+        Page {{ products.number }} of {{ products.paginator.num_pages }}
+    </span>
+
+    {% if products.has_next %}
+        <a href="?{{ query_params.urlencode }}&page={{ products.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+
+<script>
+    const filterForm = document.querySelector(".filter-toolbar");
+    const minPrice = document.getElementById("min_price");
+    const maxPrice = document.getElementById("max_price");
+
+    filterForm.addEventListener("submit", function(event) {
+        if (
+            minPrice.value &&
+            maxPrice.value &&
+            Number(minPrice.value) > Number(maxPrice.value)
+        ) {
+            event.preventDefault();
+            alert("Minimum price cannot be greater than maximum price.");
+        }
+    });
+</script>
+{% endblock %}
+
+

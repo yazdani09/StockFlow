@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Supplier Information</h2>
+<div>{{ supplier.company_name }}</div>
+<div>{{ supplier.contact_person }}</div>
+<div>{{ supplier.email }}</div>
+<div>{{ supplier.phone }}</div>
+<div>{{ supplier.address }}</div>
+
+<h2>Products Supplied</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Product name</th>
+            <th>Purchase price</th>
+            <th>Product code</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in supplier_products %}
+            <tr>
+                <td>{{ item.product.product_name }}</td>
+                <td>{{ item.purchase_price }}</td>
+                <td>{{ item.product_code }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">No products supplied.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
