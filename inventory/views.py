@@ -9,6 +9,15 @@ from .models import StockMovement
 from .forms import StockMovementForm
 from django.contrib.auth.decorators import login_required, permission_required
 
+# imports for API views
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+from .services import deduct_stock_safely
+from accounts.authentication import CustomJWTAuthentication
+
+
 
 @login_required
 @permission_required("inventory.add_stockmovement", raise_exception=True)
@@ -118,6 +127,59 @@ def stock_history(request, product_id):
             "movements": movements
         }
     )
+
+# api endpoint for deducting stock
+
+class DeductStockAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [CustomJWTAuthentication]
+
+    def post(self, request, product_id):
+        if not request.user.has_perm("inventory.add_stockmovement"):
+
+            return Response(
+                {"detail":"You are not allowed to perform stock deduction"},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        try:
+
+            requested_quantity = request.data.get("quantity")
+            requested_quantity = int(requested_quantity)
+
+        except (ValueError, TypeError):
+            return Response(
+                {"detail": "Quantity must be a valid integer."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if requested_quantity <= 0:
+            return Response(
+                {"detail": "Quantity must be greater than zero."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+
+            result = deduct_stock_safely(product_id, requested_quantity)
+
+        except ValueError as error:
+            if str(error) == "Product not found":
+                return Response(
+                    {"detail": str(error)},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            result,
+            status=status.HTTP_200_OK
+        )
+         
+
 
 
 
